@@ -82,6 +82,7 @@ def main(args):
         json.dump({"seed": args.seed, **split_indices}, f, indent=2)
     with (out / "metrics.json").open("w", encoding="utf-8") as f:
         json.dump({"dataset": args.dataset, "dataset_revision": args.dataset_revision, "seed": args.seed, "device": str(device),
+                   "source_split": "train", "official_validation_and_test_splits_used": False,
                    "train_size": len(train[0]), "validation_size": len(valid[0]),
                    "test_size": len(test[0]), "best_validation_macro_f1": best_f1,
                    "test": test_metrics, "history": history}, f, indent=2)
