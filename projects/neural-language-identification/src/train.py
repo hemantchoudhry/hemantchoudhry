@@ -1,12 +1,13 @@
 """Train and evaluate a character-CNN language identifier."""
 from __future__ import annotations
 import argparse
+import csv
 import json
 import random
 from pathlib import Path
 import numpy as np
 import torch
-from sklearn.metrics import accuracy_score, classification_report, f1_score
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from torch import nn
 from torch.utils.data import DataLoader
 from data import LanguageDataset, build_char_vocab, load_texts_and_labels, stratified_split
@@ -17,13 +18,16 @@ def seed_everything(seed):
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
 
 def evaluate(model, loader, device, class_names):
-    model.eval(); targets, predictions = [], []
+    model.eval()
+    targets, predictions, confidences = [], [], []
     with torch.no_grad():
         for token_ids, labels in loader:
             logits = model(token_ids.to(device))
+            probabilities = torch.softmax(logits, dim=1)
+            confidences.extend(probabilities.max(dim=1).values.cpu().tolist())
             predictions.extend(logits.argmax(dim=1).cpu().tolist())
             targets.extend(labels.tolist())
-    return {
+    metrics = {
         "accuracy": float(accuracy_score(targets, predictions)),
         "macro_f1": float(f1_score(targets, predictions, average="macro", zero_division=0)),
         "weighted_f1": float(f1_score(targets, predictions, average="weighted", zero_division=0)),
@@ -32,6 +36,8 @@ def evaluate(model, loader, device, class_names):
             target_names=class_names, output_dict=True, zero_division=0
         ),
     }
+    return metrics, targets, predictions, confidences
+
 
 def main(args):
     seed_everything(args.seed)
@@ -56,7 +62,7 @@ def main(args):
             loss = criterion(model(token_ids), targets)
             loss.backward(); nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); optimizer.step()
             running_loss += loss.item() * targets.size(0); examples += targets.size(0)
-        vm = evaluate(model, valid_loader, device, classes)
+        vm, _, _, _ = evaluate(model, valid_loader, device, classes)
         row = {"epoch": epoch, "train_loss": running_loss / max(examples, 1),
                "validation_accuracy": vm["accuracy"], "validation_macro_f1": vm["macro_f1"]}
         history.append(row); print(json.dumps(row))
@@ -68,7 +74,7 @@ def main(args):
             stale += 1
             if stale >= args.patience: break
     if best_state is None: raise RuntimeError("Training did not produce a checkpoint.")
-    model.load_state_dict(best_state); test_metrics = evaluate(model, test_loader, device, classes)
+    model.load_state_dict(best_state); test_metrics, test_targets, test_predictions, test_confidences = evaluate(model, test_loader, device, classes)
     out = Path(args.output_dir); out.mkdir(parents=True, exist_ok=True)
     torch.save({"model_state_dict": best_state, "vocab": vocab, "classes": classes,
                 "max_length": args.max_length}, out / "character_cnn.pt")
@@ -79,6 +85,24 @@ def main(args):
                    "train_size": len(train[0]), "validation_size": len(valid[0]),
                    "test_size": len(test[0]), "best_validation_macro_f1": best_f1,
                    "test": test_metrics, "history": history}, f, indent=2)
+    with (out / "test_predictions.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["text", "true_label", "predicted_label", "confidence", "correct"])
+        for text, true_id, pred_id, confidence in zip(
+            test[0], test_targets, test_predictions, test_confidences
+        ):
+            writer.writerow([
+                text, classes[true_id], classes[pred_id], confidence,
+                true_id == pred_id,
+            ])
+    matrix = confusion_matrix(
+        test_targets, test_predictions, labels=list(range(len(classes)))
+    )
+    with (out / "confusion_matrix.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["true_label", *classes])
+        for label, row in zip(classes, matrix.tolist()):
+            writer.writerow([label, *row])
     print(json.dumps({"test_accuracy": test_metrics["accuracy"], "test_macro_f1": test_metrics["macro_f1"],
                       "test_weighted_f1": test_metrics["weighted_f1"]}, indent=2))
 
