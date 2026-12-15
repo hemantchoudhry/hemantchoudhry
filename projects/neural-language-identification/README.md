@@ -58,3 +58,7 @@ pytest -q
 - The vocabulary and sequence length are fixed for each run.
 
 Do not invent scores or claim the experiment ran until metrics exist and have been checked.
+
+## Test-set prediction exports
+
+Training writes `test_predictions.csv` with text, true language, predicted language, maximum softmax confidence, and correctness. It also writes `confusion_matrix.csv` with rows as true labels and columns as predicted labels. Treat softmax confidence as an uncalibrated score unless calibration is separately measured.
