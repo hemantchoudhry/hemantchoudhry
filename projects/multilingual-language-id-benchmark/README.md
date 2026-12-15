@@ -30,13 +30,14 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-python src/benchmark.py --test-size 0.2 --random-state 42
+python src/benchmark.py --random-state 42
 ```
 
 The run writes the following to `artifacts/`:
 
 - `metrics.json`: accuracy, macro-F1, weighted-F1, and per-class report
-- `confusion_matrix.csv`: class-by-class confusion counts
+- `*_confusion_matrix.csv`: class-by-class confusion counts
+- `split_indices.json`: exact row indices for the shared stratified 80/10/10 split
 - `naive_bayes.joblib` and `logistic_regression.joblib`: fitted pipelines
 
 Do not commit large generated model files or dataset files unless there is a clear reason and the license permits it.
@@ -58,7 +59,8 @@ Use [EXPERIMENT_LOG_TEMPLATE.md](EXPERIMENT_LOG_TEMPLATE.md) to record the datas
 
 ## Methodology
 
-- A single stratified train/test split is used for both models.
+- A deterministic stratified 80/10/10 split is generated; both classical models train on the 80% training partition and are evaluated on the 10% test partition. The 10% validation partition is reserved for model-selection extensions.
+- The same two-stage split algorithm, seed, normalized text and dataset row order are used by the companion PyTorch project. Compare the generated `split_indices.json` files before treating the experiments as directly comparable.
 - TF-IDF is fitted inside each scikit-learn pipeline, so vocabulary learning happens only on training data.
 - Character n-grams are used because they capture useful spelling and morphology patterns across languages.
 - Macro-F1 is reported alongside accuracy to expose uneven performance across classes.
