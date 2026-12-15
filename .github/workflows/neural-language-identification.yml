@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - "projects/neural-language-identification/**"
+      - "projects/run_language_id_comparison.py"
+      - "projects/LANGUAGE_ID_STUDY.md"
       - ".github/workflows/neural-language-identification.yml"
   pull_request:
     paths:
@@ -22,3 +24,4 @@ jobs:
           cache-dependency-path: projects/neural-language-identification/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+      - run: python -m py_compile ../../projects/run_language_id_comparison.py
