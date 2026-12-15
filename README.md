@@ -19,6 +19,7 @@ I build and study practical machine-learning workflows, with current project int
 
 | Project | Focus | Current implementation |
 |---|---|---|
+| [Neural Language Identification](https://github.com/hemantchoudhry/hemantchoudhry/tree/main/projects/neural-language-identification) | PyTorch neural NLP | Character embedding + multi-kernel CNN; implementation scaffold, training results pending verification |
 | [Multilingual Language ID Benchmark](https://github.com/hemantchoudhry/hemantchoudhry/tree/main/projects/multilingual-language-id-benchmark) | Reproducible baseline experiment | Character TF-IDF with Naive Bayes and Logistic Regression; scaffold added, metrics pending a verified run |
 | [Original Language Identification project](https://github.com/hemantchoudhry/Language_Identitification_with_NLP-Text-analysis-project-) | Multilingual text classification | Existing CountVectorizer and Multinomial Naive Bayes notebook |
 | [Hotel Review Sentiment Analysis](https://github.com/hemantchoudhry/Sentiment-Analysis-Hotel-Review-Using-NLP-project) | Text analytics | Lexicon-based sentiment and emotion analysis with VADER / NRCLex |
