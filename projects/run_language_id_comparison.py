@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
+import platform
+import statistics
+from importlib.metadata import PackageNotFoundError, version
 import subprocess
 import sys
 from pathlib import Path
-from statistics import mean, pstdev
 
 ROOT = Path(__file__).resolve().parents[1]
 CLASSICAL = ROOT / "projects/multilingual-language-id-benchmark"
@@ -33,7 +34,10 @@ def read_json(path: Path):
 
 def main(args: argparse.Namespace) -> None:
     output_root = Path(args.output_dir).resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
     records: dict[str, dict[str, list[float]]] = {}
+    expected_models = None
+    run_records = []
     for seed in args.seeds:
         classical_out = output_root / f"seed-{seed}" / "classical"
         neural_out = output_root / f"seed-{seed}" / "neural"
@@ -62,6 +66,11 @@ def main(args: argparse.Namespace) -> None:
 
         classical_metrics = read_json(classical_out / "metrics.json")["models"]
         neural_metrics = read_json(neural_out / "metrics.json")["test"]
+        model_names = set(classical_metrics) | {"character_cnn"}
+        if expected_models is None:
+            expected_models = model_names
+        elif model_names != expected_models:
+            raise RuntimeError(f"Model set changed for seed {seed}: {sorted(model_names)}")
         for model_name, metrics in classical_metrics.items():
             for metric in ("accuracy", "macro_f1", "weighted_f1"):
                 records.setdefault(model_name, {}).setdefault(metric, []).append(
@@ -71,30 +80,64 @@ def main(args: argparse.Namespace) -> None:
             records.setdefault("character_cnn", {}).setdefault(metric, []).append(
                 float(neural_metrics[metric])
             )
+        run_records.append({"seed": seed, "split_manifest": classical_split})
         print(f"Verified matching train/validation/test row indices for seed {seed}.")
 
     summary = {
         model: {
             metric: {
                 "mean": mean(values),
-                "population_std": pstdev(values),
+                "sample_std": statistics.stdev(values) if len(values) > 1 else 0.0,
                 "runs": values,
             }
             for metric, values in metrics.items()
         }
         for model, metrics in records.items()
     }
-    output_root.mkdir(parents=True, exist_ok=True)
+    package_versions = {}
+    for package in ("numpy", "pandas", "scikit-learn", "datasets", "torch"):
+        try:
+            package_versions[package] = version(package)
+        except PackageNotFoundError:
+            package_versions[package] = "not-installed"
     result = {
         "dataset": args.dataset,
         "seeds": args.seeds,
+        "python_version": platform.python_version(),
+        "platform": platform.platform(),
+        "package_versions": package_versions,
+        "runs": run_records,
         "note": "Cross-model comparison is valid only because row-index split manifests matched for every seed.",
         "summary": summary,
     }
     with (output_root / "comparison_summary.json").open("w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=2)
+    lines = [
+        "# Matched-seed language identification comparison", "",
+        f"- Dataset: {args.dataset}",
+        f"- Seeds: {', '.join(map(str, args.seeds))}",
+        f"- Python: {platform.python_version()}",
+        "- Values are mean ± sample standard deviation across seeds.", "",
+        "| Model | Accuracy | Macro-F1 | Weighted-F1 |",
+        "|---|---:|---:|---:|",
+    ]
+    for model_name, metrics in summary.items():
+        cells = [
+            f"{metrics[metric]['mean']:.4f} ± {metrics[metric]['sample_std']:.4f}"
+            for metric in ("accuracy", "macro_f1", "weighted_f1")
+        ]
+        lines.append(f"| {model_name} | " + " | ".join(cells) + " |")
+    lines += [
+        "", "## Interpretation limits", "",
+        "- Three seeds are a basic stability check, not evidence of statistical significance.",
+        "- The CNN uses validation macro-F1 for early stopping; classical baselines use fixed hyperparameters.",
+        "- Report dataset revision, license, hardware, and package versions with public claims.",
+        "- Inspect per-class metrics and confusion matrices before drawing conclusions.", "",
+    ]
+    (output_root / "comparison_report.md").write_text("\\n".join(lines), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     print(f"Saved summary to {output_root / 'comparison_summary.json'}")
+    print(f"Saved report to {output_root / 'comparison_report.md'}")
 
 
 if __name__ == "__main__":
@@ -108,8 +151,8 @@ if __name__ == "__main__":
     options = parser.parse_args()
     if len(set(options.seeds)) != len(options.seeds):
         parser.error("seeds must be unique")
-    if not options.seeds:
-        parser.error("provide at least one seed")
+    if len(options.seeds) < 2:
+        parser.error("provide at least two seeds for a multi-seed comparison")
     if options.epochs < 1 or options.patience < 1:
         parser.error("epochs and patience must be positive")
     main(options)
