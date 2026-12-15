@@ -58,6 +58,20 @@ def load_data(dataset_name: str) -> tuple[list[str], list[str]]:
     return frame[text_column].tolist(), frame[label_column].tolist()
 
 
+def stratified_split_indices(labels: list[str], seed: int = 42):
+    """Return identical 80/10/10 row indices for both project implementations."""
+    import numpy as np
+    indices = np.arange(len(labels))
+    train_idx, remaining_idx = train_test_split(
+        indices, test_size=0.2, random_state=seed, stratify=labels
+    )
+    valid_idx, test_idx = train_test_split(
+        remaining_idx, test_size=0.5, random_state=seed,
+        stratify=[labels[i] for i in remaining_idx]
+    )
+    return train_idx.tolist(), valid_idx.tolist(), test_idx.tolist()
+
+
 def build_models(random_state: int) -> dict[str, Pipeline]:
     """Create comparable pipelines; vectorizers are fitted on training data only."""
     vectorizer = {
@@ -92,13 +106,12 @@ def build_models(random_state: int) -> dict[str, Pipeline]:
 
 def run(args: argparse.Namespace) -> None:
     texts, labels = load_data(args.dataset)
-    x_train, x_test, y_train, y_test = train_test_split(
-        texts,
-        labels,
-        test_size=args.test_size,
-        random_state=args.random_state,
-        stratify=labels,
-    )
+    texts = [" ".join(str(text).lower().split()) for text in texts]
+    train_idx, valid_idx, test_idx = stratified_split_indices(labels, args.random_state)
+    x_train = [texts[i] for i in train_idx]
+    y_train = [labels[i] for i in train_idx]
+    x_test = [texts[i] for i in test_idx]
+    y_test = [labels[i] for i in test_idx]
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -106,9 +119,11 @@ def run(args: argparse.Namespace) -> None:
         "dataset": args.dataset,
         "dataset_rows_after_cleaning": len(texts),
         "train_rows": len(x_train),
+        "validation_rows": len(valid_idx),
         "test_rows": len(x_test),
         "random_state": args.random_state,
-        "test_size": args.test_size,
+        "split": "stratified 80/10/10; shared two-stage sklearn split",
+        "split_indices": {"train": train_idx, "validation": valid_idx, "test": test_idx},
         "feature_extraction": "character TF-IDF, n-grams 2-5",
         "models": {},
     }
@@ -158,12 +173,9 @@ def parse_args() -> argparse.Namespace:
         default="papluca/language-identification",
         help="Hugging Face dataset identifier.",
     )
-    parser.add_argument("--test-size", type=float, default=0.2)
     parser.add_argument("--random-state", type=int, default=42)
     parser.add_argument("--output-dir", default="artifacts")
     args = parser.parse_args()
-    if not 0.05 <= args.test_size <= 0.5:
-        parser.error("--test-size must be between 0.05 and 0.5")
     return args
 
 
