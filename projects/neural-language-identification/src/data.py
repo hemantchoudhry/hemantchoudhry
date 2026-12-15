@@ -33,9 +33,19 @@ def load_texts_and_labels(dataset_name: str):
     return [x for x, _ in pairs], [y for _, y in pairs]
 
 def stratified_split(texts, labels, seed=42):
-    x_train, x_temp, y_train, y_temp = train_test_split(texts, labels, test_size=0.2, random_state=seed, stratify=labels)
-    x_valid, x_test, y_valid, y_test = train_test_split(x_temp, y_temp, test_size=0.5, random_state=seed, stratify=y_temp)
-    return (x_train, y_train), (x_valid, y_valid), (x_test, y_test)
+    """Use the same deterministic 80/10/10 index split as the classical baseline."""
+    import numpy as np
+    indices = np.arange(len(labels))
+    train_idx, remaining_idx = train_test_split(indices, test_size=0.2, random_state=seed, stratify=labels)
+    valid_idx, test_idx = train_test_split(
+        remaining_idx, test_size=0.5, random_state=seed,
+        stratify=[labels[i] for i in remaining_idx]
+    )
+    def select(idx):
+        return ([texts[i] for i in idx], [labels[i] for i in idx])
+    return select(train_idx), select(valid_idx), select(test_idx), {
+        "train": train_idx.tolist(), "validation": valid_idx.tolist(), "test": test_idx.tolist()
+    }
 
 def build_char_vocab(texts: Iterable[str], min_frequency: int = 1):
     counts = Counter(char for text in texts for char in text)
