@@ -34,7 +34,7 @@ def main(args):
     seed_everything(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
     texts, labels = load_texts_and_labels(args.dataset)
-    train, valid, test = stratified_split(texts, labels, args.seed)
+    train, valid, test, split_indices = stratified_split(texts, labels, args.seed)
     vocab = build_char_vocab(train[0])  # fit on training text only
     classes = sorted(set(labels)); label_to_id = {label: idx for idx, label in enumerate(classes)}
     def loader(partition, shuffle):
@@ -69,6 +69,8 @@ def main(args):
     out = Path(args.output_dir); out.mkdir(parents=True, exist_ok=True)
     torch.save({"model_state_dict": best_state, "vocab": vocab, "classes": classes,
                 "max_length": args.max_length}, out / "character_cnn.pt")
+    with (out / "split_indices.json").open("w", encoding="utf-8") as f:
+        json.dump({"seed": args.seed, **split_indices}, f, indent=2)
     with (out / "metrics.json").open("w", encoding="utf-8") as f:
         json.dump({"dataset": args.dataset, "seed": args.seed, "device": str(device),
                    "train_size": len(train[0]), "validation_size": len(valid[0]),
