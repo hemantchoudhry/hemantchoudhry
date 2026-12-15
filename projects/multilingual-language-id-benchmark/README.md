@@ -16,7 +16,7 @@ A reproducible baseline study for language identification from short text. This 
 
 ## Dataset
 
-The script loads the `papluca/language-identification` dataset from Hugging Face Datasets. Check the dataset card and its license/terms before reuse or redistribution. The script expects a text column named `text` and a label column named `labels`, `label`, or `language`.
+The script loads the `papluca/language-identification` dataset from Hugging Face Datasets. Supply `--dataset-revision` with an immutable dataset commit SHA for reproducible published runs; otherwise the dataset revision is unpinned. Check the dataset card and its license/terms before reuse or redistribution. The script expects a text column named `text` and a label column named `labels`, `label`, or `language`.
 
 ## Setup
 
@@ -30,13 +30,14 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-python src/benchmark.py --random-state 42
+python src/benchmark.py --random-state 42 --dataset-revision YOUR_HUGGING_FACE_COMMIT_SHA
 ```
 
 The run writes the following to `artifacts/`:
 
 - `metrics.json`: accuracy, macro-F1, weighted-F1, and per-class report
 - `*_confusion_matrix.csv`: class-by-class confusion counts
+- `*_test_predictions.csv`: text, true/predicted labels, confidence score and correctness flag
 - `split_indices.json`: exact row indices for the shared stratified 80/10/10 split
 - `naive_bayes.joblib` and `logistic_regression.joblib`: fitted pipelines
 
