@@ -16,7 +16,7 @@ def seed_everything(seed):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
 
-def evaluate(model, loader, device):
+def evaluate(model, loader, device, class_names):
     model.eval(); targets, predictions = [], []
     with torch.no_grad():
         for token_ids, labels in loader:
@@ -27,7 +27,10 @@ def evaluate(model, loader, device):
         "accuracy": float(accuracy_score(targets, predictions)),
         "macro_f1": float(f1_score(targets, predictions, average="macro", zero_division=0)),
         "weighted_f1": float(f1_score(targets, predictions, average="weighted", zero_division=0)),
-        "report": classification_report(targets, predictions, output_dict=True, zero_division=0),
+        "report": classification_report(
+            targets, predictions, labels=list(range(len(class_names))),
+            target_names=class_names, output_dict=True, zero_division=0
+        ),
     }
 
 def main(args):
@@ -53,7 +56,7 @@ def main(args):
             loss = criterion(model(token_ids), targets)
             loss.backward(); nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0); optimizer.step()
             running_loss += loss.item() * targets.size(0); examples += targets.size(0)
-        vm = evaluate(model, valid_loader, device)
+        vm = evaluate(model, valid_loader, device, classes)
         row = {"epoch": epoch, "train_loss": running_loss / max(examples, 1),
                "validation_accuracy": vm["accuracy"], "validation_macro_f1": vm["macro_f1"]}
         history.append(row); print(json.dumps(row))
@@ -65,7 +68,7 @@ def main(args):
             stale += 1
             if stale >= args.patience: break
     if best_state is None: raise RuntimeError("Training did not produce a checkpoint.")
-    model.load_state_dict(best_state); test_metrics = evaluate(model, test_loader, device)
+    model.load_state_dict(best_state); test_metrics = evaluate(model, test_loader, device, classes)
     out = Path(args.output_dir); out.mkdir(parents=True, exist_ok=True)
     torch.save({"model_state_dict": best_state, "vocab": vocab, "classes": classes,
                 "max_length": args.max_length}, out / "character_cnn.pt")
