@@ -95,7 +95,6 @@ def build_models(random_state: int) -> dict[str, Pipeline]:
                     "classifier",
                     LogisticRegression(
                         max_iter=2000,
-                        class_weight="balanced",
                         random_state=random_state,
                     ),
                 ),
