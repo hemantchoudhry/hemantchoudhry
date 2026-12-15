@@ -6,8 +6,12 @@ from pathlib import Path
 
 import torch
 
-from data import encode_text
-from model import CharacterCNN
+try:  # Support both `python src/predict.py` and package-based test imports.
+    from .data import encode_text
+    from .model import CharacterCNN
+except ImportError:  # pragma: no cover - exercised by the CLI entry point.
+    from data import encode_text
+    from model import CharacterCNN
 
 
 def load_predictor(checkpoint_path: Path, device: torch.device):
