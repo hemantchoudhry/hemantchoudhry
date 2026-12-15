@@ -1,0 +1,60 @@
+# Neural Language Identification with a Character CNN
+
+A compact PyTorch research exercise that learns language-specific orthographic patterns directly from characters. It is a neural counterpart to the classical TF-IDF + Naive Bayes / Logistic Regression benchmark in the sibling project.
+
+**Status: implementation scaffold; no trained result is claimed.** Train, evaluate, inspect, and understand the model before presenting this as completed work.
+
+## Model
+
+- Character embedding layer (64 dimensions)
+- Parallel 1D convolutions with kernel widths 3, 5, and 7
+- GELU activations and global max pooling
+- Concatenated pooled features, dropout, and a linear classifier
+- AdamW, cross-entropy loss, gradient clipping, and validation macro-F1 early stopping
+
+This tests whether local character patterns at different widths can discriminate languages. It is not a transformer.
+
+## Data protocol
+
+The default dataset is papluca/language-identification from Hugging Face Datasets. Review its dataset card and license before reuse. The script creates stratified train/validation/test partitions with an 80/10/10 target ratio. The character vocabulary is fitted on training text only; unseen validation/test characters map to UNK. The test partition is used for final metrics after model selection on validation macro-F1.
+
+## Run
+
+\`\`\`bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python src/train.py --epochs 20 --patience 4 --seed 42
+\`\`\`
+
+Use --cpu to force CPU execution. Training uses CUDA when available.
+
+Outputs in artifacts/:
+- character_cnn.pt: weights, vocabulary, class mapping, and maximum sequence length
+- metrics.json: split sizes, epoch history, validation selection metric, and held-out test metrics
+
+## Tests
+
+\`\`\`bash
+pip install -r requirements.txt
+pip install pytest
+pytest -q
+\`\`\`
+
+## Required analysis before claiming results
+
+1. Compare the CNN against classical baselines on the same dataset and equivalent split protocol. The scripts currently use separate split implementations; for strict comparison, export and share explicit split indices or a fixed split manifest.
+2. Report accuracy, macro-F1, weighted-F1, class-level precision/recall, and common confusions.
+3. Run at least three seeds and report mean and standard deviation; one run is not evidence of robustness.
+4. Inspect short-text and code-switching failure cases.
+5. Record package versions, hardware, runtime, dataset revision, and exact command.
+
+## Limitations
+
+- Character CNNs learn local patterns but may struggle with extremely short text, transliteration, code-switching, and languages with overlapping scripts.
+- A single dataset and random split do not establish real-world generalization.
+- No pretrained language model or external linguistic knowledge is used.
+- The vocabulary and sequence length are fixed for each run.
+
+Do not invent scores or claim the experiment ran until metrics exist and have been checked.
