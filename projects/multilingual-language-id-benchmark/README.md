@@ -41,6 +41,21 @@ The run writes the following to `artifacts/`:
 
 Do not commit large generated model files or dataset files unless there is a clear reason and the license permits it.
 
+## Tests and continuous integration
+
+Install development dependencies and run the offline unit tests (no dataset download required):
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+GitHub Actions runs these tests when this project changes in a push or pull request.
+
+## Experiment record
+
+Use [EXPERIMENT_LOG_TEMPLATE.md](EXPERIMENT_LOG_TEMPLATE.md) to record the dataset revision, environment, exact command, results, error analysis, and limitations for every reported experiment.
+
 ## Methodology
 
 - A single stratified train/test split is used for both models.
