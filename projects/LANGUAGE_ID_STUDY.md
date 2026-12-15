@@ -8,7 +8,9 @@ This study compares three models on the same language-identification dataset:
 
 ## Dataset provenance and license warning
 
-The Hugging Face dataset card describes 90,000 examples across 20 languages, with 70,000 train rows and 10,000 each for validation and test. Its current metadata does not declare a license, and the card says licensing information is incomplete. Public accessibility does not establish unrestricted reuse rights. Before publishing, redistributing examples, or using the dataset commercially, seek clarification from the dataset owner and review the licenses of the underlying source datasets.
+The Hugging Face dataset card describes 90,000 examples across 20 languages: 70,000 train rows and 10,000 each for validation and test. **This experiment currently loads only the official `train` split (about 70,000 rows)** and creates new stratified 80/10/10 train/validation/test partitions within those rows for each seed. The dataset's official validation and test splits are intentionally not consumed by this experiment; metrics therefore describe held-out subsets of the official training split, not the dataset's official test split. Both model pipelines record this choice in their metrics. A future benchmark should separately evaluate on the untouched official test split before making broader generalisation claims.
+
+The dataset card's current metadata does not declare a license, and the card says licensing information is incomplete. Public accessibility does not establish unrestricted reuse rights. Before publishing, redistributing examples, or using the dataset commercially, seek clarification from the dataset owner and review the licenses of the underlying source datasets.
 
 The experiment workflow defaults to dataset revision `e495f9af54b283111517b078926c30ad13c1e01e`. Verify this immutable revision is the intended one before each study run.
 
