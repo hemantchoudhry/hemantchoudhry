@@ -16,7 +16,7 @@ This tests whether local character patterns at different widths can discriminate
 
 ## Data protocol
 
-The default dataset is papluca/language-identification from Hugging Face Datasets. Review its dataset card and license before reuse. The script creates stratified train/validation/test partitions with an 80/10/10 target ratio. The character vocabulary is fitted on training text only; unseen validation/test characters map to UNK. The test partition is used for final metrics after model selection on validation macro-F1.
+The default dataset is papluca/language-identification from Hugging Face Datasets. Review its dataset card and license before reuse. Supply `--dataset-revision` with an immutable dataset commit SHA for reproducible published runs; otherwise the dataset revision is unpinned. The script creates stratified train/validation/test partitions with an 80/10/10 target ratio. The character vocabulary is fitted on training text only; unseen validation/test characters map to UNK. The test partition is used for final metrics after model selection on validation macro-F1.
 
 ## Run
 
@@ -25,7 +25,7 @@ python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python src/train.py --epochs 20 --patience 4 --seed 42
+python src/train.py --epochs 20 --patience 4 --seed 42 --dataset-revision YOUR_HUGGING_FACE_COMMIT_SHA
 ```
 
 Use --cpu to force CPU execution. Training uses CUDA when available.
@@ -33,6 +33,8 @@ Use --cpu to force CPU execution. Training uses CUDA when available.
 Outputs in artifacts/:
 - character_cnn.pt: weights, vocabulary, class mapping, and maximum sequence length
 - metrics.json: split sizes, epoch history, validation selection metric, and held-out test metrics
+- test_predictions.csv: held-out text, true/predicted labels, softmax confidence and correctness
+- confusion_matrix.csv: class-level confusion counts
 
 ## Tests
 
