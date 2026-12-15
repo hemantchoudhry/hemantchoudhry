@@ -9,6 +9,8 @@ I build and study practical machine-learning workflows, with current project int
 - **LinkedIn:** https://www.linkedin.com/in/hemant-choudhary-1256311b2
 - **Email:** hemantjakhar321@gmail.com
 
+[Research project index](projects/README.md) · [Matched-seed study protocol](projects/LANGUAGE_ID_STUDY.md) · [Run experiment workflow](https://github.com/hemantchoudhry/hemantchoudhry/actions/workflows/language-id-experiment.yml)
+
 ## Current focus
 
 - Strengthening foundations in machine learning, statistical learning, and NLP.
