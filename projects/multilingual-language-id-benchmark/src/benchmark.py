@@ -133,7 +133,16 @@ def run(args: argparse.Namespace) -> None:
     for name, model in build_models(args.random_state).items():
         model.fit(x_train, y_train)
         predictions = model.predict(x_test)
+        probabilities = model.predict_proba(x_test)
+        confidence = probabilities.max(axis=1)
         labels_sorted = sorted(set(y_test) | set(predictions))
+        pd.DataFrame({
+            "text": x_test,
+            "true_label": y_test,
+            "predicted_label": predictions,
+            "confidence": confidence,
+            "correct": [actual == predicted for actual, predicted in zip(y_test, predictions)],
+        }).to_csv(output_dir / f"{name}_test_predictions.csv", index=False)
 
         results["models"][name] = {
             "accuracy": float(accuracy_score(y_test, predictions)),
