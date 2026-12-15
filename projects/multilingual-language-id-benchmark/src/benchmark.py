@@ -123,10 +123,13 @@ def run(args: argparse.Namespace) -> None:
         "test_rows": len(x_test),
         "random_state": args.random_state,
         "split": "stratified 80/10/10; shared two-stage sklearn split",
-        "split_indices": {"train": train_idx, "validation": valid_idx, "test": test_idx},
         "feature_extraction": "character TF-IDF, n-grams 2-5",
         "models": {},
     }
+
+    with (output_dir / "split_indices.json").open("w", encoding="utf-8") as file:
+        json.dump({"seed": args.random_state, "train": train_idx,
+                   "validation": valid_idx, "test": test_idx}, file, indent=2)
 
     for name, model in build_models(args.random_state).items():
         model.fit(x_train, y_train)
