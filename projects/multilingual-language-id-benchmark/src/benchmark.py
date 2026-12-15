@@ -118,6 +118,8 @@ def run(args: argparse.Namespace) -> None:
         "dataset": args.dataset,
         "dataset_revision": args.dataset_revision,
         "dataset_rows_after_cleaning": len(texts),
+        "source_split": "train",
+        "official_validation_and_test_splits_used": False,
         "train_rows": len(x_train),
         "validation_rows": len(valid_idx),
         "test_rows": len(x_test),
