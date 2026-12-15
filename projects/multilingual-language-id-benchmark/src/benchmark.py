@@ -26,7 +26,9 @@ def load_data(dataset_name: str) -> tuple[list[str], list[str]]:
     """Load text and labels from a Hugging Face dataset."""
     dataset = load_dataset(dataset_name)
     split_name = "train" if "train" in dataset else next(iter(dataset.keys()))
-    frame = dataset[split_name].to_pandas()
+    split = dataset[split_name]
+    label_features = split.features
+    frame = split.to_pandas()
 
     text_column = "text" if "text" in frame.columns else None
     label_column = next(
@@ -42,6 +44,11 @@ def load_data(dataset_name: str) -> tuple[list[str], list[str]]:
 
     frame = frame[[text_column, label_column]].dropna()
     frame[text_column] = frame[text_column].astype(str).str.strip()
+    label_feature = label_features[label_column]
+    if hasattr(label_feature, "int2str"):
+        frame[label_column] = frame[label_column].map(
+            lambda value: label_feature.int2str(int(value))
+        )
     frame[label_column] = frame[label_column].astype(str)
     frame = frame[frame[text_column].str.len() > 0]
 
