@@ -85,6 +85,11 @@ def main(args: argparse.Namespace) -> None:
         run_records.append({"seed": seed, "split_manifest": classical_split})
         print(f"Verified matching train/validation/test row indices for seed {seed}.")
 
+    run_command(
+        [sys.executable, "src/error_analysis.py", "--results-dir", str(output_root)],
+        CLASSICAL,
+    )
+
     summary = {
         model: {
             metric: {
