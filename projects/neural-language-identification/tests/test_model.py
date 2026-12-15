@@ -29,6 +29,14 @@ def test_split_is_reproducible_disjoint_and_covers_all_rows():
     assert len(train[0]) == 64
     assert len(valid[0]) == 8
     assert len(test[0]) == 8
+    train_idx = set(first[3]["train"])
+    valid_idx = set(first[3]["validation"])
+    test_idx = set(first[3]["test"])
+    assert train_idx.isdisjoint(valid_idx)
+    assert train_idx.isdisjoint(test_idx)
+    assert valid_idx.isdisjoint(test_idx)
+    assert train_idx | valid_idx | test_idx == set(range(80))
+    assert (len(train_idx), len(valid_idx), len(test_idx)) == (64, 8, 8)
     assert set(train[0]).isdisjoint(valid[0])
     assert set(train[0]).isdisjoint(test[0])
     assert set(valid[0]).isdisjoint(test[0])
