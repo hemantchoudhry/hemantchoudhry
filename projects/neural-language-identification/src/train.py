@@ -42,7 +42,7 @@ def evaluate(model, loader, device, class_names):
 def main(args):
     seed_everything(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
-    texts, labels = load_texts_and_labels(args.dataset)
+    texts, labels = load_texts_and_labels(args.dataset, args.dataset_revision)
     train, valid, test, split_indices = stratified_split(texts, labels, args.seed)
     vocab = build_char_vocab(train[0])  # fit on training text only
     classes = sorted(set(labels)); label_to_id = {label: idx for idx, label in enumerate(classes)}
@@ -81,7 +81,7 @@ def main(args):
     with (out / "split_indices.json").open("w", encoding="utf-8") as f:
         json.dump({"seed": args.seed, **split_indices}, f, indent=2)
     with (out / "metrics.json").open("w", encoding="utf-8") as f:
-        json.dump({"dataset": args.dataset, "seed": args.seed, "device": str(device),
+        json.dump({"dataset": args.dataset, "dataset_revision": args.dataset_revision, "seed": args.seed, "device": str(device),
                    "train_size": len(train[0]), "validation_size": len(valid[0]),
                    "test_size": len(test[0]), "best_validation_macro_f1": best_f1,
                    "test": test_metrics, "history": history}, f, indent=2)
@@ -109,6 +109,7 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", default="papluca/language-identification")
+    parser.add_argument("--dataset-revision", default=None, help="Optional immutable Hugging Face dataset commit revision.")
     parser.add_argument("--epochs", type=int, default=20); parser.add_argument("--patience", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=128); parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--max-length", type=int, default=256); parser.add_argument("--seed", type=int, default=42)
