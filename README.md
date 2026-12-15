@@ -19,7 +19,8 @@ I build and study practical machine-learning workflows, with current project int
 
 | Project | Focus | Current implementation |
 |---|---|---|
-| [Language Identification with NLP](https://github.com/hemantchoudhry/Language_Identitification_with_NLP-Text-analysis-project-) | Multilingual text classification | Count-vector features and Multinomial Naive Bayes |
+| [Multilingual Language ID Benchmark](https://github.com/hemantchoudhry/hemantchoudhry/tree/main/projects/multilingual-language-id-benchmark) | Reproducible baseline experiment | Character TF-IDF with Naive Bayes and Logistic Regression; scaffold added, metrics pending a verified run |
+| [Original Language Identification project](https://github.com/hemantchoudhry/Language_Identitification_with_NLP-Text-analysis-project-) | Multilingual text classification | Existing CountVectorizer and Multinomial Naive Bayes notebook |
 | [Hotel Review Sentiment Analysis](https://github.com/hemantchoudhry/Sentiment-Analysis-Hotel-Review-Using-NLP-project) | Text analytics | Lexicon-based sentiment and emotion analysis with VADER / NRCLex |
 | [Customer Segmentation](https://github.com/hemantchoudhry/customer_segmentation-in-SBI-life-Insurance-project) | Unsupervised learning | Scaling, PCA, and K-means on a credit-card customer dataset |
 
