@@ -18,7 +18,7 @@ python projects/run_language_id_comparison.py --seeds 42 43 44 --dataset-revisio
 
 For CPU-only training, add `--cpu`. Reduce runtime during a smoke test with `--epochs 3 --patience 2`; do not report smoke-test results as final results.
 
-The runner creates one output folder per seed and model under `artifacts/language-id-comparison/`. It verifies that the classical and neural projects produced exactly matching train, validation, and test row-index manifests before accepting that seed's metrics. It reports each metric's mean, sample standard deviation, and individual run values in `comparison_summary.json`, plus a Markdown summary. Pass an immutable Hugging Face dataset commit with `--dataset-revision`; leaving it out is recorded as unpinned and is not publication-grade provenance.
+The runner creates one output folder per seed and model under `artifacts/language-id-comparison/`. It verifies that the classical and neural projects produced exactly matching train, validation, and test row-index manifests before accepting that seed's metrics. It reports each metric's mean, sample standard deviation, and individual run values in `comparison_summary.json`, plus a Markdown summary. It also writes `error_analysis.json` and `error_analysis.md`, showing accuracy by character-length bucket and the most frequent true-to-predicted language confusions for each seed/model. Pass an immutable Hugging Face dataset commit with `--dataset-revision`; leaving it out is recorded as unpinned and is not publication-grade provenance.
 
 ## Interpretation rules
 
