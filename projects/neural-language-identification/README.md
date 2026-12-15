@@ -44,7 +44,7 @@ pytest -q
 
 ## Required analysis before claiming results
 
-1. Compare the CNN against classical baselines on the same dataset and equivalent split protocol. The scripts currently use separate split implementations; for strict comparison, export and share explicit split indices or a fixed split manifest.
+1. Compare the CNN against classical baselines using the same dataset revision and seed. Both projects now use the same deterministic two-stage stratified 80/10/10 split algorithm and save row indices in `split_indices.json`. Verify those manifests match before comparing scores. The classical baselines do not use validation for tuning; the CNN uses validation macro-F1 for early stopping.
 2. Report accuracy, macro-F1, weighted-F1, class-level precision/recall, and common confusions.
 3. Run at least three seeds and report mean and standard deviation; one run is not evidence of robustness.
 4. Inspect short-text and code-switching failure cases.
