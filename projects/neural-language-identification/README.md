@@ -20,13 +20,13 @@ The default dataset is papluca/language-identification from Hugging Face Dataset
 
 ## Run
 
-\`\`\`bash
+```bash
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python src/train.py --epochs 20 --patience 4 --seed 42
-\`\`\`
+```
 
 Use --cpu to force CPU execution. Training uses CUDA when available.
 
@@ -36,11 +36,11 @@ Outputs in artifacts/:
 
 ## Tests
 
-\`\`\`bash
+```bash
 pip install -r requirements.txt
 pip install pytest
 pytest -q
-\`\`\`
+```
 
 ## Required analysis before claiming results
 
