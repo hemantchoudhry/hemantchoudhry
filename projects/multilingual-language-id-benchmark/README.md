@@ -1,0 +1,62 @@
+# Multilingual Language Identification Benchmark
+
+A reproducible baseline study for language identification from short text. This project compares character n-gram TF-IDF features with two classical classifiers:
+
+- Multinomial Naive Bayes
+- Logistic Regression
+
+**Status: scaffold / initial implementation.** No benchmark scores are claimed here. Run the experiment locally, inspect the generated metrics, and document the results before presenting this as completed research.
+
+## Research questions
+
+1. How well do character n-grams identify language from short text?
+2. Does Logistic Regression outperform Multinomial Naive Bayes on the same split and features?
+3. Which language pairs are most frequently confused?
+4. How does performance change when texts are short?
+
+## Dataset
+
+The script loads the `papluca/language-identification` dataset from Hugging Face Datasets. Check the dataset card and its license/terms before reuse or redistribution. The script expects a text column named `text` and a label column named `labels`, `label`, or `language`.
+
+## Setup
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Run
+
+```bash
+python src/benchmark.py --test-size 0.2 --random-state 42
+```
+
+The run writes the following to `artifacts/`:
+
+- `metrics.json`: accuracy, macro-F1, weighted-F1, and per-class report
+- `confusion_matrix.csv`: class-by-class confusion counts
+- `naive_bayes.joblib` and `logistic_regression.joblib`: fitted pipelines
+
+Do not commit large generated model files or dataset files unless there is a clear reason and the license permits it.
+
+## Methodology
+
+- A single stratified train/test split is used for both models.
+- TF-IDF is fitted inside each scikit-learn pipeline, so vocabulary learning happens only on training data.
+- Character n-grams are used because they capture useful spelling and morphology patterns across languages.
+- Macro-F1 is reported alongside accuracy to expose uneven performance across classes.
+- A fixed random seed makes the split reproducible.
+
+## Limitations and next experiments
+
+- One random split does not establish statistical significance. Add repeated stratified evaluation or cross-validation.
+- Dataset performance may not transfer to noisy social-media text, code-switching, transliteration, or very short inputs.
+- The dataset's class distribution and licensing must be checked and reported.
+- Add an ablation study for word n-grams vs character n-grams, then inspect the largest confusion pairs.
+- Add a neural baseline only after the classical baseline is correct and reproducible.
+
+## Evidence policy
+
+Record the exact dataset revision, package versions, command, and generated metrics in your experiment notes. Never add accuracy claims to this README until they come from a fresh, reproducible run.
