@@ -4,7 +4,9 @@ This directory contains two connected language-identification implementations an
 
 ## Matched-seed language identification study
 
-**Research question:** How do character TF-IDF classical baselines compare with a compact character-level CNN when evaluated on identical stratified partitions?
+**Research question:** How do character TF-IDF classical baselines compare with a compact character-level CNN when evaluated on identical stratified partitions of the dataset's official training split?
+
+**Data boundary:** The current experiment uses only the official 70,000-row training split, then creates seed-specific stratified 80/10/10 partitions within it. It does not use the dataset's official validation or test splits. Do not describe current metrics as official-test performance or as an evaluation over all 90,000 rows.
 
 | Component | Method | Role |
 |---|---|---|
