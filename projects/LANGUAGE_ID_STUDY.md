@@ -6,6 +6,14 @@ This study compares three models on the same language-identification dataset:
 - Character TF-IDF + Logistic Regression
 - A PyTorch character-level CNN
 
+## Dataset provenance and license warning
+
+The Hugging Face dataset card describes 90,000 examples across 20 languages, with 70,000 train rows and 10,000 each for validation and test. Its current metadata does not declare a license, and the card says licensing information is incomplete. Public accessibility does not establish unrestricted reuse rights. Before publishing, redistributing examples, or using the dataset commercially, seek clarification from the dataset owner and review the licenses of the underlying source datasets.
+
+The experiment workflow defaults to dataset revision `e495f9af54b283111517b078926c30ad13c1e01e`. Verify this immutable revision is the intended one before each study run.
+
+Dataset card: https://huggingface.co/datasets/papluca/language-identification
+
 ## Run
 
 From the repository root:
