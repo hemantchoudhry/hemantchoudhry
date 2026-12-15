@@ -32,10 +32,10 @@ For local execution, follow [the study protocol](LANGUAGE_ID_STUDY.md).
 ### Project implementations
 
 - [Classical language-ID benchmark](multilingual-language-id-benchmark/README.md)
-- [Neural character-CNN language identifier](neural-language-identification/README.md)
+- [Neural character-CNN language identifier](neural-language-identification/README.md) — includes a tested checkpoint-loading and top-k inference CLI.
 
 ### Evidence status
 
-The code, tests, and experiment workflow are committed. A full three-seed training run has not yet been completed. No accuracy, F1, superiority, or generalisation claims are made until generated metrics and artifacts have been reviewed. The dataset card also leaves licensing information incomplete; review the provenance warning in the study protocol before reuse or redistribution.
+The code, offline unit tests, and experiment workflow are committed. The latest classical and neural GitHub Actions test runs passed. These tests validate code paths and inference utilities, not full-dataset model performance. A full three-seed training run has not yet been completed. No accuracy, F1, superiority, or generalisation claims are made until generated metrics and artifacts have been reviewed. The dataset card also leaves licensing information incomplete; review the provenance warning in the study protocol before reuse or redistribution.
 
 This project is an experimental learning and evaluation exercise, not a peer-reviewed research result.
