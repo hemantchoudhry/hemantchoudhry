@@ -22,9 +22,9 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
 
-def load_data(dataset_name: str) -> tuple[list[str], list[str]]:
+def load_data(dataset_name: str, dataset_revision: str | None = None) -> tuple[list[str], list[str]]:
     """Load text and labels from a Hugging Face dataset."""
-    dataset = load_dataset(dataset_name)
+    dataset = load_dataset(dataset_name, revision=dataset_revision)
     split_name = "train" if "train" in dataset else next(iter(dataset.keys()))
     split = dataset[split_name]
     label_features = split.features
@@ -104,7 +104,7 @@ def build_models(random_state: int) -> dict[str, Pipeline]:
 
 
 def run(args: argparse.Namespace) -> None:
-    texts, labels = load_data(args.dataset)
+    texts, labels = load_data(args.dataset, args.dataset_revision)
     texts = [" ".join(str(text).lower().split()) for text in texts]
     train_idx, valid_idx, test_idx = stratified_split_indices(labels, args.random_state)
     x_train = [texts[i] for i in train_idx]
@@ -116,6 +116,7 @@ def run(args: argparse.Namespace) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     results: dict[str, object] = {
         "dataset": args.dataset,
+        "dataset_revision": args.dataset_revision,
         "dataset_rows_after_cleaning": len(texts),
         "train_rows": len(x_train),
         "validation_rows": len(valid_idx),
@@ -184,6 +185,7 @@ def parse_args() -> argparse.Namespace:
         default="papluca/language-identification",
         help="Hugging Face dataset identifier.",
     )
+    parser.add_argument("--dataset-revision", default=None, help="Optional immutable Hugging Face dataset commit revision.")
     parser.add_argument("--random-state", type=int, default=42)
     parser.add_argument("--output-dir", default="artifacts")
     args = parser.parse_args()
