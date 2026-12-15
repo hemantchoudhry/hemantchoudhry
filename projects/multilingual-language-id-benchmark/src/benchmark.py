@@ -1,0 +1,164 @@
+"""Reproducible classical baseline benchmark for language identification."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from datasets import load_dataset
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+
+
+def load_data(dataset_name: str) -> tuple[list[str], list[str]]:
+    """Load text and labels from a Hugging Face dataset."""
+    dataset = load_dataset(dataset_name)
+    split_name = "train" if "train" in dataset else next(iter(dataset.keys()))
+    frame = dataset[split_name].to_pandas()
+
+    text_column = "text" if "text" in frame.columns else None
+    label_column = next(
+        (name for name in ("labels", "label", "language") if name in frame.columns),
+        None,
+    )
+    if text_column is None or label_column is None:
+        raise ValueError(
+            "Dataset must contain a 'text' column and one of: "
+            "'labels', 'label', 'language'. "
+            f"Found columns: {list(frame.columns)}"
+        )
+
+    frame = frame[[text_column, label_column]].dropna()
+    frame[text_column] = frame[text_column].astype(str).str.strip()
+    frame[label_column] = frame[label_column].astype(str)
+    frame = frame[frame[text_column].str.len() > 0]
+
+    if frame[label_column].nunique() < 2:
+        raise ValueError("At least two distinct language labels are required.")
+
+    return frame[text_column].tolist(), frame[label_column].tolist()
+
+
+def build_models(random_state: int) -> dict[str, Pipeline]:
+    """Create comparable pipelines; vectorizers are fitted on training data only."""
+    vectorizer = {
+        "analyzer": "char",
+        "ngram_range": (2, 5),
+        "min_df": 2,
+        "sublinear_tf": True,
+        "max_features": 300_000,
+    }
+    return {
+        "naive_bayes": Pipeline(
+            [
+                ("tfidf", TfidfVectorizer(**vectorizer)),
+                ("classifier", MultinomialNB(alpha=0.1)),
+            ]
+        ),
+        "logistic_regression": Pipeline(
+            [
+                ("tfidf", TfidfVectorizer(**vectorizer)),
+                (
+                    "classifier",
+                    LogisticRegression(
+                        max_iter=2000,
+                        class_weight="balanced",
+                        random_state=random_state,
+                    ),
+                ),
+            ]
+        ),
+    }
+
+
+def run(args: argparse.Namespace) -> None:
+    texts, labels = load_data(args.dataset)
+    x_train, x_test, y_train, y_test = train_test_split(
+        texts,
+        labels,
+        test_size=args.test_size,
+        random_state=args.random_state,
+        stratify=labels,
+    )
+
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    results: dict[str, object] = {
+        "dataset": args.dataset,
+        "dataset_rows_after_cleaning": len(texts),
+        "train_rows": len(x_train),
+        "test_rows": len(x_test),
+        "random_state": args.random_state,
+        "test_size": args.test_size,
+        "feature_extraction": "character TF-IDF, n-grams 2-5",
+        "models": {},
+    }
+
+    for name, model in build_models(args.random_state).items():
+        model.fit(x_train, y_train)
+        predictions = model.predict(x_test)
+        labels_sorted = sorted(set(y_test) | set(predictions))
+
+        results["models"][name] = {
+            "accuracy": float(accuracy_score(y_test, predictions)),
+            "macro_f1": float(f1_score(y_test, predictions, average="macro")),
+            "weighted_f1": float(f1_score(y_test, predictions, average="weighted")),
+            "classification_report": classification_report(
+                y_test, predictions, output_dict=True, zero_division=0
+            ),
+        }
+
+        matrix = confusion_matrix(y_test, predictions, labels=labels_sorted)
+        pd.DataFrame(
+            matrix, index=labels_sorted, columns=labels_sorted
+        ).to_csv(output_dir / f"{name}_confusion_matrix.csv")
+
+        joblib.dump(model, output_dir / f"{name}.joblib")
+
+    with (output_dir / "metrics.json").open("w", encoding="utf-8") as file:
+        json.dump(results, file, indent=2, ensure_ascii=False)
+
+    print(json.dumps(
+        {
+            name: {
+                "accuracy": metrics["accuracy"],
+                "macro_f1": metrics["macro_f1"],
+                "weighted_f1": metrics["weighted_f1"],
+            }
+            for name, metrics in results["models"].items()
+        },
+        indent=2,
+    ))
+    print(f"Full metrics and artifacts saved to: {output_dir.resolve()}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dataset",
+        default="papluca/language-identification",
+        help="Hugging Face dataset identifier.",
+    )
+    parser.add_argument("--test-size", type=float, default=0.2)
+    parser.add_argument("--random-state", type=int, default=42)
+    parser.add_argument("--output-dir", default="artifacts")
+    args = parser.parse_args()
+    if not 0.05 <= args.test_size <= 0.5:
+        parser.error("--test-size must be between 0.05 and 0.5")
+    return args
+
+
+if __name__ == "__main__":
+    run(parse_args())
