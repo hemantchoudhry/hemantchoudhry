@@ -1,18 +1,55 @@
-<h1 align="center">Hi 👋, I'm Hemant Choudhary</h1>
-<h3 align="center">A passionate Data Analyst</h3>
+# Hemant Choudhary
 
-- 🌱 I’m currently learning **Data Science**
+**AI/ML graduate applicant | Python · Machine Learning · Natural Language Processing**
 
-- 💬 Ask me about **Data**
+I build and study practical machine-learning workflows, with current project interests in NLP, model evaluation, and applied AI. My background combines computer applications, postgraduate training in data science and machine learning, software development, and data analytics.
 
-- 📫 How to reach me **Hemantjakhar321@gmail.com**
+- **Portfolio:** https://hemant-portfolio-orpin.vercel.app
+- **GitHub:** https://github.com/hemantchoudhry
+- **LinkedIn:** https://www.linkedin.com/in/hemant-choudhary-1256311b2
+- **Email:** hemantjakhar321@gmail.com
 
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://linkedin.com/in/www.linkedin.com/in/hemant-choudhary-1256311b2" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="www.linkedin.com/in/hemant-choudhary-1256311b2" height="30" width="40" /></a>
-</p>
+## Current focus
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://aws.amazon.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" alt="aws" width="40" height="40"/> </a> <a href="https://canvasjs.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/Hardik0307/Hardik0307/master/assets/canvasjs-charts.svg" alt="canvasjs" width="40" height="40"/> </a> <a href="https://www.chartjs.org" target="_blank" rel="noreferrer"> <img src="https://www.chartjs.org/media/logo-title.svg" alt="chartjs" width="40" height="40"/> </a> <a href="https://d3js.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/d3js/d3js-original.svg" alt="d3js" width="40" height="40"/> </a> <a href="https://git-scm.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg" alt="git" width="40" height="40"/> </a> <a href="https://kubernetes.io" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/kubernetes/kubernetes-icon.svg" alt="kubernetes" width="40" height="40"/> </a> <a href="https://www.mongodb.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mongodb/mongodb-original-wordmark.svg" alt="mongodb" width="40" height="40"/> </a> <a href="https://www.microsoft.com/en-us/sql-server" target="_blank" rel="noreferrer"> <img src="https://www.svgrepo.com/show/303229/microsoft-sql-server-logo.svg" alt="mssql" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://opencv.org/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/opencv/opencv-icon.svg" alt="opencv" width="40" height="40"/> </a> <a href="https://pandas.pydata.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/2ae2a900d2f041da66e950e4d48052658d850630/icons/pandas/pandas-original.svg" alt="pandas" width="40" height="40"/> </a> <a href="https://www.photoshop.com/en" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/photoshop/photoshop-line.svg" alt="photoshop" width="40" height="40"/> </a> <a href="https://www.php.net" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/php/php-original.svg" alt="php" width="40" height="40"/> </a> <a href="https://www.postgresql.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original-wordmark.svg" alt="postgresql" width="40" height="40"/> </a> <a href="https://www.python.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/> </a> <a href="https://pytorch.org/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/pytorch/pytorch-icon.svg" alt="pytorch" width="40" height="40"/> </a> <a href="https://scikit-learn.org/" target="_blank" rel="noreferrer"> <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" alt="scikit_learn" width="40" height="40"/> </a> <a href="https://seaborn.pydata.org/" target="_blank" rel="noreferrer"> <img src="https://seaborn.pydata.org/_images/logo-mark-lightbg.svg" alt="seaborn" width="40" height="40"/> </a> <a href="https://www.tensorflow.org" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/tensorflow/tensorflow-icon.svg" alt="tensorflow" width="40" height="40"/> </a> </p>
+- Strengthening foundations in machine learning, statistical learning, and NLP.
+- Improving experimental practice: leakage-safe validation, reproducibility, error analysis, and honest reporting of results.
+- Building documented projects that can be inspected and reproduced from source.
 
-<p><img align="center" src="https://github-readme-stats.vercel.app/api/top-langs?username=hemantchoudhry&show_icons=true&locale=en&layout=compact" alt="hemantchoudhry" /></p>
+## Selected projects
+
+| Project | Focus | Current implementation |
+|---|---|---|
+| [Language Identification with NLP](https://github.com/hemantchoudhry/Language_Identitification_with_NLP-Text-analysis-project-) | Multilingual text classification | Count-vector features and Multinomial Naive Bayes |
+| [Hotel Review Sentiment Analysis](https://github.com/hemantchoudhry/Sentiment-Analysis-Hotel-Review-Using-NLP-project) | Text analytics | Lexicon-based sentiment and emotion analysis with VADER / NRCLex |
+| [Customer Segmentation](https://github.com/hemantchoudhry/customer_segmentation-in-SBI-life-Insurance-project) | Unsupervised learning | Scaling, PCA, and K-means on a credit-card customer dataset |
+
+> Project descriptions are intentionally limited to methods visible in the current repositories. I am auditing and improving the experiments, documentation, dataset attribution, and reproducibility; results will be added only after they are rerun and verified.
+
+## Technical toolkit
+
+- **Programming & data:** Python, SQL, Pandas, NumPy
+- **Machine learning:** scikit-learn, classification, clustering, feature preprocessing, model evaluation
+- **NLP:** text preprocessing, CountVectorizer, VADER, NLTK, NRCLex
+- **Analytics & visualisation:** exploratory data analysis, Matplotlib, Seaborn, Power BI, Excel
+- **Workflow:** Jupyter Notebook, Git, reproducible project documentation
+
+## Education
+
+- **Bachelor of Computer Applications (BCA)** — University of Rajasthan, 2021
+- **Postgraduate Diploma in Data Science & Machine Learning** — 2024
+
+## Professional experience
+
+- **Data Analyst — Hypercurve** | June 2026–Present
+- **Process Executive — Infosys BPM** | 2024–2026
+- **Junior Developer — Exon IT Services** | 2022–2024
+
+My professional experience has covered software development, structured data processing, reporting, and analytics. The repositories above represent separate project work, not claims that these methods were used in every employment role.
+
+## Research interests
+
+Machine learning; natural language processing; robust model evaluation; interpretable machine learning; and practical AI systems.
+
+---
+
+*I value clear methodology, reproducible code, transparent limitations, and evidence-backed results over inflated project claims.*
