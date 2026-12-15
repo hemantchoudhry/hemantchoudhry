@@ -72,7 +72,7 @@ Use [EXPERIMENT_LOG_TEMPLATE.md](EXPERIMENT_LOG_TEMPLATE.md) to record the datas
 - Dataset performance may not transfer to noisy social-media text, code-switching, transliteration, or very short inputs.
 - The dataset's class distribution and licensing must be checked and reported.
 - Add an ablation study for word n-grams vs character n-grams, then inspect the largest confusion pairs.
-- Add a neural baseline only after the classical baseline is correct and reproducible.
+- The companion neural project uses the same split algorithm and writes its own `split_indices.json` manifest; verify the manifests match for each seed before comparing models.
 
 ## Evidence policy
 
