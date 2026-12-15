@@ -42,6 +42,8 @@ def main(args: argparse.Namespace) -> None:
         classical_out = output_root / f"seed-{seed}" / "classical"
         neural_out = output_root / f"seed-{seed}" / "neural"
         common = ["--dataset", args.dataset]
+        if args.dataset_revision:
+            common.extend(["--dataset-revision", args.dataset_revision])
 
         run_command(
             [sys.executable, "src/benchmark.py", *common,
@@ -102,6 +104,7 @@ def main(args: argparse.Namespace) -> None:
             package_versions[package] = "not-installed"
     result = {
         "dataset": args.dataset,
+        "dataset_revision": args.dataset_revision,
         "seeds": args.seeds,
         "python_version": platform.python_version(),
         "platform": platform.platform(),
@@ -115,6 +118,7 @@ def main(args: argparse.Namespace) -> None:
     lines = [
         "# Matched-seed language identification comparison", "",
         f"- Dataset: {args.dataset}",
+        "- Dataset revision: " + (args.dataset_revision or "UNPINNED"),
         f"- Seeds: {', '.join(map(str, args.seeds))}",
         f"- Python: {platform.python_version()}",
         "- Values are mean ± sample standard deviation across seeds.", "",
@@ -143,6 +147,7 @@ def main(args: argparse.Namespace) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", default="papluca/language-identification")
+    parser.add_argument("--dataset-revision", default=None, help="Immutable Hugging Face dataset commit revision for reproducibility.")
     parser.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44])
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--patience", type=int, default=4)
