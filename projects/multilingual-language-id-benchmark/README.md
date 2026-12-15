@@ -77,3 +77,7 @@ Use [EXPERIMENT_LOG_TEMPLATE.md](EXPERIMENT_LOG_TEMPLATE.md) to record the datas
 ## Evidence policy
 
 Record the exact dataset revision, package versions, command, and generated metrics in your experiment notes. Never add accuracy claims to this README until they come from a fresh, reproducible run.
+
+## Test-set prediction exports
+
+Each fitted baseline also writes a `<model>_test_predictions.csv` file containing the input text, true label, predicted label, maximum predicted class probability, and correctness flag. Use this file to inspect systematic errors; confidence is a model score, not a calibrated probability unless calibration is separately evaluated.
