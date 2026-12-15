@@ -44,6 +44,16 @@ pip install pytest
 pytest -q
 ```
 
+## Inference
+
+After training, pass a text string and the saved checkpoint to the inference CLI:
+
+```bash
+python src/predict.py --model artifacts/character_cnn.pt --text "This is a short English sentence." --top-k 3
+```
+
+Use `--cpu` to force CPU inference. The script returns the top-k labels with softmax scores. These scores are not calibrated confidence estimates, and a prediction should not be treated as reliable when the input is outside the training distribution. The inference utility is covered by offline tests, including checkpoint save/load.
+
 ## Required analysis before claiming results
 
 1. Compare the CNN against classical baselines using the same dataset revision and seed. Both projects now use the same deterministic two-stage stratified 80/10/10 split algorithm and save row indices in `split_indices.json`. Verify those manifests match before comparing scores. The classical baselines do not use validation for tuning; the CNN uses validation macro-F1 for early stopping.
