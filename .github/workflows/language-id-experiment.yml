@@ -6,6 +6,7 @@ on:
       dataset_revision:
         description: Immutable Hugging Face commit SHA for papluca/language-identification
         required: true
+        default: "e495f9af54b283111517b078926c30ad13c1e01e"
         type: string
       seeds:
         description: Space-separated unique random seeds
