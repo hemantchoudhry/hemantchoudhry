@@ -86,7 +86,7 @@ def main(args: argparse.Namespace) -> None:
     summary = {
         model: {
             metric: {
-                "mean": mean(values),
+                "mean": statistics.mean(values),
                 "sample_std": statistics.stdev(values) if len(values) > 1 else 0.0,
                 "runs": values,
             }
@@ -134,7 +134,7 @@ def main(args: argparse.Namespace) -> None:
         "- Report dataset revision, license, hardware, and package versions with public claims.",
         "- Inspect per-class metrics and confusion matrices before drawing conclusions.", "",
     ]
-    (output_root / "comparison_report.md").write_text("\\n".join(lines), encoding="utf-8")
+    (output_root / "comparison_report.md").write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     print(f"Saved summary to {output_root / 'comparison_summary.json'}")
     print(f"Saved report to {output_root / 'comparison_report.md'}")
