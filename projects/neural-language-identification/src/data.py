@@ -13,8 +13,8 @@ UNK_TOKEN = "<UNK>"
 def normalize_text(text: str) -> str:
     return re.sub(r"\s+", " ", str(text)).strip().lower()
 
-def load_texts_and_labels(dataset_name: str):
-    dataset = load_dataset(dataset_name)
+def load_texts_and_labels(dataset_name: str, dataset_revision: str | None = None):
+    dataset = load_dataset(dataset_name, revision=dataset_revision)
     split_name = "train" if "train" in dataset else next(iter(dataset.keys()))
     split = dataset[split_name]
     frame = split.to_pandas()
