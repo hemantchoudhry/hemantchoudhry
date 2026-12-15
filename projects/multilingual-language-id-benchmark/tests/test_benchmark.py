@@ -26,3 +26,18 @@ def test_model_factory_returns_two_distinct_baselines():
     models = build_models(random_state=42)
     assert set(models) == {"naive_bayes", "logistic_regression"}
     assert models["naive_bayes"] is not models["logistic_regression"]
+
+from src.benchmark import stratified_split_indices
+
+
+def test_split_is_reproducible_disjoint_and_covers_all_rows():
+    labels = [label for label in ("en", "es", "fr", "de") for _ in range(20)]
+    first = stratified_split_indices(labels, seed=19)
+    second = stratified_split_indices(labels, seed=19)
+    assert first == second
+    train, valid, test = map(set, first)
+    assert train.isdisjoint(valid)
+    assert train.isdisjoint(test)
+    assert valid.isdisjoint(test)
+    assert train | valid | test == set(range(len(labels)))
+    assert (len(train), len(valid), len(test)) == (64, 8, 8)
